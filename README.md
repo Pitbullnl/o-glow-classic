@@ -51,4 +51,6 @@ git tag v0.3.20
 git push origin v0.3.20
 ```
 
-The workflow builds the tagged commit and checks that the tag matches the TOC version. The ZIPs appear under **Assets** on the release.
+The workflow builds the tagged commit and checks that the tag matches the TOC version. The ZIPs appear under **Assets** on the release. The workflow then submits those same ZIPs to CurseForge project `504626` using the `CF_API_TOKEN` repository secret.
+
+To submit an existing GitHub release to CurseForge, open **Actions → Publish addon ZIPs → Run workflow** and enter its release tag. If an upload fails, rerun the failed jobs so the workflow only retries the affected variants.
