@@ -14,7 +14,7 @@ The quality border pipes cover:
 
 Baganator, Bagnon, and Bagnonium item buttons have optional integration. Bagnon and Bagnonium bank buttons follow the bank pipe setting. Guild bank, character fly-out, and void storage have no dedicated pipe.
 
-See the [changelog](CHANGELOG.md) for 0.3.18 changes and their validation status.
+See the [changelog](CHANGELOG.md) for 0.3.19 changes and their validation status.
 
 ## Packaging
 
@@ -28,16 +28,27 @@ Use the helper script to create one validated ZIP per supported live client:
 ./package.sh forever   # build only the WoW Forever package
 ```
 
-Outputs are written to `dist/oGlowClassic-<addon-version>-<variant>.zip`. For version `0.3.18`, this produces:
+Outputs are written to `dist/oGlowClassic-<addon-version>-<variant>.zip`. Version `0.3.19` produces the following packages.
 
-* `oGlowClassic-0.3.18-era.zip` for Classic Era 1.15.9.70576 (Interface `11509`)
-* `oGlowClassic-0.3.18-tbc.zip` for TBC Anniversary 2.5.6.70577 (Interface `20506`)
-* `oGlowClassic-0.3.18-mop.zip` for MoP Classic 5.5.4.70631 (Interface `50504`)
-* `oGlowClassic-0.3.18-forever.zip` for WoW Forever 1.60.1.70790 (Interface `16001`)
+* `oGlowClassic-0.3.19-era.zip` for Classic Era 1.15.9.70576 (Interface `11509`)
+* `oGlowClassic-0.3.19-tbc.zip` for TBC Anniversary 2.5.6.70577 (Interface `20506`)
+* `oGlowClassic-0.3.19-mop.zip` for MoP Classic 5.5.4.71089 (Interface `50504`)
+* `oGlowClassic-0.3.19-forever.zip` for WoW Forever 1.60.1.71139 (Interface `16001`)
 
-The Era, TBC Anniversary, and MoP targets were checked on 2026-11-09 against Blizzard's live version manifests: [Era](https://us.version.battle.net/wow_classic_era/versions), [TBC Anniversary](https://us.version.battle.net/wow_anniversary/versions), and [MoP](https://us.version.battle.net/wow_classic/versions). All listed regions report the builds above. Their patch versions and Interface targets remain unchanged; in-client regression checks are pending.
+Blizzard's live version manifests reported these builds in every listed region on 2026-11-28. [Classic Era](https://us.version.battle.net/v2/products/wow_classic_era/versions) · [TBC Anniversary](https://us.version.battle.net/v2/products/wow_anniversary/versions) · [MoP Classic](https://us.version.battle.net/v2/products/wow_classic/versions) · [WoW Forever](https://us.version.battle.net/v2/products/wowf/versions)
 
-The Forever target follows the [latest listed build](https://theforeverera.com/en/builds), checked on 2026-11-07. Packaging checks validate the archive; in-client verification on build 70790 is pending.
+In-client regression checks for these packages are pending.
 
 Each ZIP contains only the `oGlowClassic/` addon directory and a TOC with exactly its target Interface value. The script fails if that post-build validation does not pass.
 Markdown documentation is excluded from the ZIPs.
+
+## Publishing on GitHub
+
+Set the addon's TOC version and commit the release changes. Push a matching version tag to build and attach the four ZIPs to a GitHub Release. For example, for version `0.3.20`:
+
+```sh
+git tag v0.3.20
+git push origin v0.3.20
+```
+
+The workflow builds the tagged commit and checks that the tag matches the TOC version. The ZIPs appear under **Assets** on the release.

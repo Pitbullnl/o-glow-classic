@@ -63,14 +63,24 @@ if hooksecurefunc then
 end
 
 local function hookAddon(name)
-	if hooked[name] or not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name)) then
+	if not (hooksecurefunc and C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name)) then
 		return
 	end
 	local addon = _G[name]
-	if addon and addon.Item and type(addon.Item.Update) == 'function' and hooksecurefunc then
-		hooksecurefunc(addon.Item, 'Update', updateButton)
-		hooked[name] = true
+	local item = addon and addon.Item
+	if not item or hooked[item] then
+		return
 	end
+
+	-- BagBrother also calls UpdateBorder directly when an item locks or unlocks.
+	if type(item.UpdateBorder) == 'function' then
+		hooksecurefunc(item, 'UpdateBorder', updateButton)
+	elseif type(item.Update) == 'function' then
+		hooksecurefunc(item, 'Update', updateButton)
+	else
+		return
+	end
+	hooked[item] = true
 end
 
 oGlowClassic:RegisterEvent('ADDON_LOADED', function(self, event, name)

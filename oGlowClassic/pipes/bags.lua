@@ -59,7 +59,7 @@ local function hookModernContainerFrame(frame)
 	pipeModernContainer(frame)
 end
 
-local function forEachModernContainerFrame(callback)
+local function forEachContainerFrame(callback)
 	local visited = {}
 	local function visit(frame)
 		if frame and not visited[frame] then
@@ -83,7 +83,7 @@ local function forEachModernContainerFrame(callback)
 end
 
 local function hookModernContainerFrames()
-	forEachModernContainerFrame(hookModernContainerFrame)
+	forEachContainerFrame(hookModernContainerFrame)
 end
 
 -- Baganator integration (runs under the normal 'bags' pipe)
@@ -158,7 +158,7 @@ local function trackBaganatorButton(details, force)
 	updateBaganatorButton(button, nil, force)
 end
 
-local function scanExistingBaganatorButtons(force)
+local function scanExistingBaganatorButtons(force, visibleOnly)
 	local skins = Baganator and Baganator.API and Baganator.API.Skins
 	if not (_E and skins) then
 		return false
@@ -179,7 +179,11 @@ local function scanExistingBaganatorButtons(force)
 	end
 
 	for i = 1, #frames do
-		trackBaganatorButton(frames[i], force)
+		local details = frames[i]
+		local button = details and details.region
+		if not visibleOnly or (button and button.IsVisible and button:IsVisible()) then
+			trackBaganatorButton(details, force)
+		end
 	end
 
 	return true
@@ -191,16 +195,8 @@ local function clearBaganatorButton(button)
 	end
 
 	button.oGlowClassicLastItemLink = nil
+	oGlowClassic:CallFilters('bags', 'Border', button, false)
 	button.oGlowClassicIsBaganator = nil
-
-	if button.oGlowClassicBorder then
-		button.oGlowClassicBorder:Hide()
-	end
-
-	if button.IconBorder and button.oGlowClassicIconBorderAlpha ~= nil then
-		button.IconBorder:SetAlpha(button.oGlowClassicIconBorderAlpha)
-		button.oGlowClassicIconBorderAlpha = nil
-	end
 end
 
 local function clearExistingBaganatorButtons()
@@ -292,16 +288,40 @@ local function hookBagOpenFunctions()
 	bagOpenHooks = true
 end
 
-local update = function(self)
-	local frame = _G['ContainerFrame1']
-	local i = 2
-	while(frame and frame.size) do
-		pipe(frame)
-		frame = _G['ContainerFrame' .. i]
-		i = i + 1
+local function refreshBlizzardBags(visibleOnly)
+	forEachContainerFrame(function(frame)
+		if visibleOnly and not frame:IsVisible() then
+			return
+		end
+		if frame.EnumerateValidItems then
+			pipeModernContainer(frame)
+		elseif frame.size then
+			pipe(frame)
+		end
+	end)
+end
+
+local function refreshAfterBagUpdate()
+	if not _E then
+		return
 	end
+
+	refreshBlizzardBags(true)
+	-- Let Baganator finish moving and reusing its buttons before reading their item data.
+	scanExistingBaganatorButtons(true, true)
+end
+
+local function BAG_UPDATE_DELAYED()
+	if C_Timer and C_Timer.After then
+		C_Timer.After(0, refreshAfterBagUpdate)
+	else
+		refreshAfterBagUpdate()
+	end
+end
+
+local update = function(self)
 	hookModernContainerFrames()
-	forEachModernContainerFrame(pipeModernContainer)
+	refreshBlizzardBags()
 
 	-- Option changes (colors/intensity/filter settings) should apply immediately to
 	-- currently visible Baganator buttons, even when item links did not change.
@@ -341,6 +361,7 @@ local enable = function(self)
 	end
 
 	self:RegisterEvent('ADDON_LOADED', ADDON_LOADED)
+	self:RegisterEvent('BAG_UPDATE_DELAYED', BAG_UPDATE_DELAYED)
 	hookBagOpenFunctions()
 	hookBaganatorIfAvailable()
 	if baganatorHooked then
@@ -352,6 +373,7 @@ local disable = function(self)
 	_E = nil
 	clearExistingBaganatorButtons()
 	self:UnregisterEvent('ADDON_LOADED', ADDON_LOADED)
+	self:UnregisterEvent('BAG_UPDATE_DELAYED', BAG_UPDATE_DELAYED)
 end
 
 oGlowClassic:RegisterPipe('bags', enable, disable, update, 'Bag containers', nil)

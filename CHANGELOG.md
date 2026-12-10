@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.20 - 2026-12-10
+
+- Refresh visible Blizzard bag borders after inventory changes so moved and sorted items leave their old slots clear.
+- Recheck visible Baganator item buttons after inventory changes to catch recycled slots that skip the usual item update hook.
+- Refresh Bagnon and Bagnonium borders when BagBrother redraws a slot border, including lock and unlock updates.
+
+## 0.3.19 - 2026-11-28
+
+- Included the Baganator slot refresh fix. Quality borders now refresh after Baganator updates a slot, including when the slot becomes empty.
+- Updated the live package targets to MoP Classic 5.5.4.71089 (Interface `50504`) and WoW Forever 1.60.1.71139 (Interface `16001`). [MoP Classic manifest](https://us.version.battle.net/v2/products/wow_classic/versions) · [WoW Forever manifest](https://us.version.battle.net/v2/products/wowf/versions)
+- Verified the Classic Era 1.15.9.70576 and TBC Anniversary 2.5.6.70577 targets against Blizzard's live manifests. [Classic Era manifest](https://us.version.battle.net/v2/products/wow_classic_era/versions) · [TBC Anniversary manifest](https://us.version.battle.net/v2/products/wow_anniversary/versions)
+- All four packages pass archive validation. In-client regression checks are pending.
+
 ## 0.3.18 - 2026-11-07
 
 - Pre-release check on 2026-11-09: Blizzard's live manifests list [Era 1.15.9.70576](https://us.version.battle.net/wow_classic_era/versions), [TBC Anniversary 2.5.6.70577](https://us.version.battle.net/wow_anniversary/versions), and [MoP Classic 5.5.4.70631](https://us.version.battle.net/wow_classic/versions) in all listed regions. Recorded these exact build targets; patch versions and Interfaces `11509`, `20506`, and `50504` remain unchanged. Addon version remains 0.3.18; in-client regression checks are pending.
